@@ -1,0 +1,40 @@
+node_modules/
+build/
+out/
+release/
+public/assets/generated/
+prompts/generated/
+agent-image-jobs.json
+storyboard.generated.json
+uploaded-pages.json
+.env
+.env.*
+*.log
+*.tgz
+*.zip
+.DS_Store
+.npm-cache/
+
+# Local studio projects and private acceptance evidence
+.life-sketch/
+dist/
+.env.local
+!.env.example
+
+# Internal compatibility CLI outputs; the studio uses project directories
+storyboard.json
+storyboard.uploaded.json
+
+# Public static demonstration build
+dist-demo/
+
+# Scratch and generated outputs
+tmp/
+output/
+deploy/
+coverage/
+.vite/
+__pycache__/
+*.pyc
+*.pem
+*.key

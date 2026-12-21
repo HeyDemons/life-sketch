@@ -1,0 +1,541 @@
+/*
+ * Life Sketch shared paper + motion vocabulary.
+ * Imported by the studio (app/main.tsx) and the public demo (demo/main.tsx).
+ * Everything here is additive: tokens, a paper grain, hand-made accents and a
+ * scroll-reveal system driven by app/motion.tsx (initReveal).
+ */
+:root {
+  /* palette — warm paper, charcoal, terracotta + colours lifted from the art */
+  --ls-paper: #fbf8f1;
+  --ls-paper-deep: #f2ecdf;
+  --ls-card: #fffdf8;
+  --ls-ink: #24221d;
+  --ls-ink-soft: #4a463d;
+  --ls-muted: #7c776c;
+  --ls-line: #e6dfd1;
+  --ls-terracotta: #c0714f;
+  --ls-terracotta-deep: #a65a3a;
+  --ls-leaf: #e08a2e;
+  --ls-moss: #6f8a4e;
+  --ls-sky: #6f8fb3;
+  --ls-tape: #f1d9a8;
+  --ls-hand: Handnote, "Ma Shan Zheng", "Kaiti SC", "STKaiti", cursive;
+
+  /* depth */
+  --ls-shadow-sm: 0 1px 2px #2b241a0d, 0 2px 8px #2b241a0a;
+  --ls-shadow-md: 0 2px 4px #2b241a0d, 0 12px 28px -6px #2b241a1f;
+  --ls-shadow-lg: 0 4px 10px #2b241a12, 0 30px 60px -18px #2b241a38;
+  --ls-shadow-paper: 0 1px 0 #ffffff inset, 0 18px 40px -16px #3a2c1a40,
+    0 2px 6px #3a2c1a14;
+
+  /* motion */
+  --ls-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ls-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ls-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ls-dur-fast: 180ms;
+  --ls-dur: 420ms;
+  --ls-dur-slow: 900ms;
+  --ls-stagger: 70ms;
+
+  /* paper grain (SVG turbulence, ~1KB, tiled) */
+  --ls-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .2  0 0 0 0 .16  0 0 0 0 .1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* ---------- paper grain over the whole page ---------- */
+.ls-grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  background-image: var(--ls-grain);
+  opacity: 0.09;
+}
+
+/* ---------- hand-made accents ---------- */
+.ls-hand {
+  font-family: var(--ls-hand);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+/* washi tape on a card/photo: add class to a positioned element */
+.ls-tape {
+  position: relative;
+}
+.ls-tape::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 84px;
+  height: 22px;
+  translate: -50% 0;
+  rotate: var(--ls-tape-rotate, -3deg);
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #ffffff26 0 6px,
+      #ffffff00 6px 12px
+    ),
+    var(--ls-tape-color, var(--ls-tape));
+  opacity: 0.88;
+  box-shadow: 0 1px 2px #5a43200f;
+  clip-path: polygon(
+    2% 0,
+    98% 4%,
+    100% 50%,
+    97% 100%,
+    3% 96%,
+    0 50%
+  );
+  z-index: 2;
+}
+/* polaroid / printed photo frame */
+.ls-print {
+  background: var(--ls-card);
+  padding: 10px 10px 34px;
+  box-shadow: var(--ls-shadow-paper);
+  border-radius: 3px;
+}
+
+/* screen-reader-only (used by SplitText) */
+.ls-sr {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- SplitText: per-character ink-in ---------- */
+.ls-split {
+  display: inline;
+}
+.ls-split > span[aria-hidden] > span {
+  display: inline-block;
+  white-space: pre;
+}
+.motion-ready .ls-split > span[aria-hidden] > span {
+  opacity: 0;
+  transform: translateY(0.45em) rotate(4deg);
+  filter: blur(4px);
+}
+.motion-ready .ls-split[data-shown] > span[aria-hidden] > span {
+  animation: ls-char-in 0.7s var(--ls-ease-out) forwards;
+  animation-delay: calc(var(--ci, 0) * 38ms + var(--split-delay, 0ms));
+}
+@keyframes ls-char-in {
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* ---------- Scribble: hand-drawn underline / circle ---------- */
+.ls-scribble {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+.ls-scribble > svg {
+  position: absolute;
+  left: -4%;
+  width: 108%;
+  bottom: -0.28em;
+  height: 0.5em;
+  overflow: visible;
+  pointer-events: none;
+  color: var(--ls-scribble-color, var(--ls-terracotta));
+}
+.ls-scribble > svg path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+/* Drawn on with a left-to-right wipe (same as the video's LayerWipe).
+ * A dash-offset draw breaks with non-scaling-stroke in a stretched SVG. */
+.motion-ready .ls-scribble > svg {
+  clip-path: inset(-10px 100% -10px -10px);
+}
+.motion-ready .ls-scribble[data-shown] > svg {
+  clip-path: inset(-10px -10px -10px -10px);
+  transition: clip-path 1.1s var(--ls-ease-in-out)
+    var(--scribble-delay, 350ms);
+}
+
+/* ---------- Scroll reveal ----------
+ * <div data-reveal="up|fade|scale|left|right|wipe|flip|tilt" style="--i:2">
+ * initReveal() adds html.motion-ready and sets [data-shown] once on view.
+ * Without JS / with reduced motion everything is simply visible.
+ */
+.motion-ready [data-reveal]:not([data-shown]) {
+  opacity: 0;
+}
+.motion-ready [data-reveal="up"]:not([data-shown]) {
+  transform: translate3d(0, 28px, 0);
+}
+.motion-ready [data-reveal="left"]:not([data-shown]) {
+  transform: translate3d(-36px, 0, 0);
+}
+.motion-ready [data-reveal="right"]:not([data-shown]) {
+  transform: translate3d(36px, 0, 0);
+}
+.motion-ready [data-reveal="scale"]:not([data-shown]) {
+  transform: scale(0.94);
+}
+.motion-ready [data-reveal="tilt"]:not([data-shown]) {
+  transform: translate3d(0, 40px, 0) rotate(-4deg) scale(0.96);
+}
+.motion-ready [data-reveal="flip"]:not([data-shown]) {
+  transform: perspective(1200px) rotateY(-28deg) translateX(-12px);
+  transform-origin: left center;
+}
+.motion-ready [data-reveal="wipe"]:not([data-shown]) {
+  opacity: 1;
+  clip-path: inset(0 100% 0 0);
+}
+.motion-ready [data-reveal][data-shown] {
+  transition:
+    opacity var(--reveal-dur, 0.8s) var(--ls-ease-out),
+    transform var(--reveal-dur, 0.9s) var(--ls-ease-out),
+    clip-path var(--reveal-dur, 1.1s) var(--ls-ease-in-out);
+  transition-delay: calc(var(--i, 0) * var(--ls-stagger));
+}
+.motion-ready [data-reveal="wipe"][data-shown] {
+  clip-path: inset(0 0 0 0);
+}
+
+/* ---------- interaction helpers ---------- */
+/* lift on hover (cards) */
+.ls-lift {
+  transition:
+    transform var(--ls-dur) var(--ls-ease-out),
+    box-shadow var(--ls-dur) var(--ls-ease-out);
+}
+@media (hover: hover) {
+  .ls-lift:hover {
+    transform: translateY(-6px) rotate(var(--ls-lift-rotate, 0deg));
+    box-shadow: var(--ls-shadow-lg);
+  }
+}
+/* pointer tilt — useTilt() writes --rx / --ry / --mx / --my */
+.ls-tilt {
+  transform: perspective(1100px) rotateX(var(--rx, 0deg))
+    rotateY(var(--ry, 0deg));
+  transition: transform 0.5s var(--ls-ease-out);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.ls-tilt[data-tilting] {
+  transition: transform 0.12s linear;
+}
+/* moving light sheen that follows the pointer on a tilt card */
+.ls-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 30%),
+    #ffffff59,
+    #ffffff00 45%
+  );
+  opacity: 0;
+  transition: opacity 0.4s;
+  mix-blend-mode: soft-light;
+}
+.ls-tilt[data-tilting] .ls-sheen {
+  opacity: 1;
+}
+/* magnetic primary button shine */
+.ls-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.ls-shine::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    #ffffff2e 48%,
+    transparent 66%
+  );
+  translate: -120% 0;
+  transition: translate 0.8s var(--ls-ease-out);
+}
+@media (hover: hover) {
+  .ls-shine:hover::after {
+    translate: 120% 0;
+  }
+}
+
+/* ---------- ambient keyframes ---------- */
+@keyframes ls-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--float-r, 0deg));
+  }
+  50% {
+    transform: translateY(-10px) rotate(calc(var(--float-r, 0deg) + 1.2deg));
+  }
+}
+@keyframes ls-sway {
+  0%,
+  100% {
+    rotate: -2deg;
+  }
+  50% {
+    rotate: 2deg;
+  }
+}
+@keyframes ls-fall {
+  0% {
+    transform: translate3d(0, -12vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--fall-x, 60px), 110vh, 0)
+      rotate(var(--fall-r, 540deg));
+    opacity: 0.9;
+  }
+}
+@keyframes ls-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ls-pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes ls-wipe-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes ls-page-turn {
+  from {
+    transform: perspective(1600px) rotateY(-75deg);
+    opacity: 0.2;
+  }
+  to {
+    transform: perspective(1600px) rotateY(0);
+    opacity: 1;
+  }
+}
+@keyframes ls-shimmer {
+  from {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+@keyframes ls-marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+@keyframes ls-pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 var(--ring, #c0714f66);
+  }
+  100% {
+    box-shadow: 0 0 0 16px #c0714f00;
+  }
+}
+@keyframes ls-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+/* pencil-shading loading surface (replace flat skeletons) */
+.ls-sketching {
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      #00000000 0 7px,
+      #6b5a3f0d 7px 8px
+    ),
+    linear-gradient(
+      100deg,
+      var(--ls-paper-deep) 20%,
+      #fffaf0 40%,
+      var(--ls-paper-deep) 60%
+    );
+  background-size:
+    auto,
+    200% 100%;
+  animation: ls-shimmer 1.8s linear infinite;
+}
+
+/* ---------- CompareSlider (photo ↔ drawing) ---------- */
+.ls-compare {
+  --pos: 50%;
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  touch-action: pan-y;
+  cursor: ew-resize;
+  isolation: isolate;
+  background: var(--ls-paper-deep);
+}
+.ls-compare > img,
+.ls-compare > .ls-compare-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ls-compare > .ls-compare-after {
+  clip-path: inset(0 0 0 var(--pos));
+}
+.ls-compare[data-animating] > .ls-compare-after,
+.ls-compare[data-animating] .ls-compare-handle {
+  transition:
+    clip-path 1.4s var(--ls-ease-in-out),
+    left 1.4s var(--ls-ease-in-out);
+}
+.ls-compare-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pos);
+  width: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.ls-compare-handle::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  width: 2px;
+  background: #fffdf8;
+  box-shadow: 0 0 0 1px #24221d22, 0 0 18px #00000033;
+}
+.ls-compare-knob {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 46px;
+  height: 46px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fffdf8;
+  color: var(--ls-ink);
+  box-shadow: var(--ls-shadow-md);
+  transition: scale 0.25s var(--ls-ease-spring);
+}
+.ls-compare:hover .ls-compare-knob,
+.ls-compare:focus-visible .ls-compare-knob {
+  scale: 1.1;
+}
+.ls-compare:focus-visible {
+  outline: 3px solid var(--ls-terracotta);
+  outline-offset: 3px;
+}
+.ls-compare-tag {
+  position: absolute;
+  top: 12px;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  background: #fffdf8e6;
+  color: var(--ls-ink-soft);
+  box-shadow: var(--ls-shadow-sm);
+  backdrop-filter: blur(4px);
+  transition: opacity 0.3s;
+}
+.ls-compare-tag.before {
+  left: 12px;
+}
+.ls-compare-tag.after {
+  right: 12px;
+}
+
+/* ---------- falling leaves (ambient, decorative) ---------- */
+.ls-leaves {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.ls-leaves > i {
+  position: absolute;
+  top: 0;
+  left: var(--x, 50%);
+  width: var(--s, 16px);
+  height: var(--s, 16px);
+  color: var(--c, var(--ls-leaf));
+  animation: ls-fall var(--d, 14s) linear var(--delay, 0s) infinite;
+  opacity: 0;
+}
+.ls-leaves > i > svg {
+  width: 100%;
+  height: 100%;
+  animation: ls-sway 2.6s ease-in-out infinite;
+}
+
+/* ---------- reduced motion: show everything, stop ambient motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .motion-ready [data-reveal]:not([data-shown]),
+  .motion-ready .ls-split > span[aria-hidden] > span {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    filter: none !important;
+  }
+  .motion-ready .ls-scribble > svg {
+    clip-path: none !important;
+    transition: none !important;
+  }
+  .ls-leaves {
+    display: none;
+  }
+  .ls-tilt {
+    transform: none !important;
+  }
+}

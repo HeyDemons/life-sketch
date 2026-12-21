@@ -1,0 +1,49 @@
+{
+  "project": {
+    "title": "动画组件固定测试素材（非真实制作）",
+    "mode": "speed",
+    "images_per_scene": 1,
+    "derive_bw": "local",
+    "enable_detail": false,
+    "gen_size": 1024,
+    "export_size": [
+      1080,
+      1440
+    ],
+    "ratio": "3:4",
+    "width": 1080,
+    "height": 1440,
+    "fps": 30,
+    "transition": "cut",
+    "transition_sec": 0.7,
+    "style_lock": "minimalist Chinese diary comic reconstructed from the supplied reference video, pure white background, uneven black felt-tip pen outlines, naive wobbly proportions, rough dense black crayon scribbles for dark areas, sparse props, abundant negative space, selective muted wax-crayon color only, no realistic shading, no paper texture, no watermark",
+    "character_lock": "固定两位主角：父亲约35岁，短黑发，清瘦疲惫的脸，灰蓝色旧工装外套、白色内衫、深灰长裤、黑布鞋；儿子7岁，圆脸、短黑发、身形小，赭黄色针织上衣、灰蓝长裤、黑布鞋。两人的脸型、发型、年龄、服装配色和身体比例在所有场景必须一致；母亲只允许以墙上小幅遗照出现，不得作为真人出场。",
+    "audio": {
+      "voiceover": "post",
+      "bgm": "optional_bed_only",
+      "bgm_follows_text": false
+    },
+    "text_mode": "font"
+  },
+  "scenes": [
+    {
+      "id": "fixture-01",
+      "duration_sec": 4.5,
+      "text": "测试素材",
+      "visual": "固定 SVG 素材，仅用于动画组件检查",
+      "shot": "fixture",
+      "layers": [
+        "text",
+        "bw_full",
+        "color"
+      ],
+      "color_hint": null,
+      "detail_hint": null,
+      "assets": {
+        "bw": "assets/02_bw.svg",
+        "color": "assets/02_color.svg",
+        "detail": null
+      }
+    }
+  ]
+}
