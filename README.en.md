@@ -32,7 +32,6 @@ Turn everyday phone photos into an editable hand-drawn picture book and an anima
 - [Workflow & Architecture](#workflow--architecture)
 - [Scripts & Tests](#scripts--tests)
 - [Notes & Scope](#notes--scope)
-- [Credits & License](#credits--license)
 
 ## Screenshots
 
@@ -226,14 +225,3 @@ npm run build:demo   # Build the static demo site into dist-demo/ (requires loca
 - **No blind retries on billed image calls**: Timed-out or aborted image generation requests are marked "result uncertain" so you can decide manually whether to redraw, avoiding unexpected duplicate billing.
 - **Review handwritten Chinese manually**: Generated Chinese lettering is drawn directly inside the illustration master image rather than overlaid with a system font; use the per-page redraw note or custom image replacement if any character needs fixing.
 - **HEIC outside macOS**: macOS falls back to the built-in `sips` utility; on Linux/Windows, HEIC decoding depends on `libvips` HEIF support in `sharp` (or convert photos upfront with `npm run photos:prepare`).
-
-## Credits & License
-
-- Released under the [MIT License](LICENSE).
-- Parts of the animation components, asset processing helpers, and style/palette metadata adapt MIT-licensed work from `gnipbao`, [threerocks/hand-drawn-styles](https://github.com/threerocks/hand-drawn-styles), and [yang0/handraw-style](https://github.com/yang0/handraw-style).
-- Handwriting font: [Ma Shan Zheng](https://fonts.google.com/specimen/Ma+Shan+Zheng) (SIL Open Font License 1.1).
-- People sample photos in the showcase: Gustavo Fring / [Pexels](https://www.pexels.com/@gustavo-fring/) (Pexels License).
-- Background music: Original tracks synthesized from scratch using numpy in [`scripts/make-music.py`](scripts/make-music.py), with no third-party samples.
-- Video rendering powered by [Remotion](https://www.remotion.dev/), subject to its license terms.
-
-See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for complete third-party notices and license texts.

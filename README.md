@@ -32,7 +32,6 @@
 - [工作流程与架构](#工作流程与架构)
 - [常用命令与测试](#常用命令与测试)
 - [使用说明与注意事项](#使用说明与注意事项)
-- [致谢与许可](#致谢与许可)
 
 ## 演示截图
 
@@ -226,14 +225,3 @@ npm run build:demo   # 构建静态演示站到 dist-demo/（需本地已有 sho
 - **生图超时不自动重发**：调用生图接口若发生超时或网络中断，远端服务可能已经产生计费，系统会将该页标记为「结果不确定」并交由用户决定是否手动重画。
 - **手写文字人工核对**：插画中的手写中文直接由生图模型绘制并保留在母图中，程序不会用系统字体覆盖；如出现错字，可填写修正说明重画或替换为自定义图片。
 - **非 macOS 下的 HEIC**：`npm run app` 在 macOS 上支持调用系统 `sips` 解码 HEIC；其他系统取决于本机 `libvips` 是否包含 HEIF 解码器，也可先用 `npm run photos:prepare` 批量转换为 JPG。
-
-## 致谢与许可
-
-- 本项目源码基于 [MIT License](LICENSE) 开源。
-- 部分动画组件、素材处理工具及早期手绘风格与配色元数据来源于 MIT 许可的开源项目（`gnipbao`、[threerocks/hand-drawn-styles](https://github.com/threerocks/hand-drawn-styles)、[yang0/handraw-style](https://github.com/yang0/handraw-style)）。
-- 手写字体：[马善政 Ma Shan Zheng](https://fonts.google.com/specimen/Ma+Shan+Zheng)（SIL Open Font License 1.1）。
-- 人物演示照片：Gustavo Fring / [Pexels](https://www.pexels.com/@gustavo-fring/)（Pexels License）。
-- 背景音乐：由 [`scripts/make-music.py`](scripts/make-music.py) 使用 numpy 原创合成，不含第三方采样。
-- 视频合成基于 [Remotion](https://www.remotion.dev/)，使用时请遵守其许可条款。
-
-完整的第三方声明与许可文本见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
